@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1117" />
+    <meta
+      name="description"
+      content="在下雨的後座，選一滴雨陪它跑到窗底，或聽著雨聲專注一段車程。七條台灣風景路線。"
+    />
+    <title>車窗雨滴賽跑 · Raindrop Race</title>
+    <link rel="icon" href="drop.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/street.webp" as="image" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="stage" data-mode="home">
+      <canvas id="gl" aria-label="雨中的車窗。按住拖動畫霧，輕敲幫助雨滴滑落。"></canvas>
+      <canvas id="frame" aria-hidden="true"></canvas>
+      <canvas id="spill" aria-hidden="true"></canvas>
+      <div id="shade"></div>
+      <div id="tags"></div>
+      <header>
+        <button id="road" class="glass" aria-label="選擇路線" title="路線與專注車程">
+          <svg viewBox="0 0 24 24">
+            <path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z" />
+            <circle cx="12" cy="10" r="2.7" />
+          </svg>
+          <span id="routeName">老街</span
+          ><svg class="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+        <nav class="glass" aria-label="車內控制">
+          <button id="snd" title="雨聲" aria-label="聲音" aria-pressed="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9h4l5-4v14l-5-4H3Z" />
+              <path class="on" d="M16 9q3 3 0 6m2.8-9q6 6 0 12" />
+              <path class="off" d="m16 10 5 5m0-5-5 5" />
+            </svg>
+          </button>
+          <button id="radio" title="收音機" aria-label="收音機" aria-pressed="false">
+            <svg viewBox="0 0 24 24">
+              <rect x="2.5" y="7.5" width="19" height="13" rx="3" />
+              <path d="m5 7 13-5m-5 10h5m-5 4h3" />
+              <circle cx="8" cy="14" r="2.5" />
+            </svg>
+          </button>
+          <button id="pop" title="浮動小窗" aria-label="浮動小窗" hidden>
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="4" width="20" height="16" rx="3" />
+              <rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+          <button id="settings" title="畫質與對焦" aria-label="畫質與對焦">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h4m5 0h9M3 17h10m5 0h3" />
+              <circle cx="9.5" cy="7" r="2.5" />
+              <circle cx="15.5" cy="17" r="2.5" />
+            </svg>
+          </button>
+          <button id="clear" title="隱藏介面，點窗恢復" aria-label="隱藏介面">
+            <svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5" /></svg>
+          </button>
+        </nav>
+      </header>
+      <div id="panel">
+        <div id="msg" role="status">
+          <div id="brand">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0C19 11 14 6 12 2Z" />
+              <path d="M8.5 15q.2 2.8 3 3.4" /></svg
+            >RAINDROP RACE
+          </div>
+          <h1 id="main">車窗雨滴賽跑</h1>
+          <p id="sub">挑一滴雨，看誰先滑到窗底。</p>
+        </div>
+        <div id="actions">
+          <button id="timer" class="glass action">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="13" r="8.5" />
+              <path d="M12 8v5l3 2M10 2h4" /></svg
+            >專注車程
+          </button>
+          <button id="go" class="action primary">
+            <span id="goText">上車</span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="mask" hidden></div>
+      <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+        <div class="head">
+          <h2 id="sheetTitle">選擇路線</h2>
+          <button id="close" aria-label="關閉">
+            <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div id="routes">
+          <p id="odo"></p>
+          <div id="roads"></div>
+        </div>
+        <div id="focusBlock">
+          <h3>專注車程</h3>
+          <p>讓雨聲陪你讀書或工作。時間到了，聽見鈴聲就來挑一滴雨。</p>
+          <div class="row">
+            <div id="mins"></div>
+            <button id="focus" class="primary">開始專注</button>
+          </div>
+        </div>
+        <div id="visual" hidden>
+          <h3>渲染畫質</h3>
+          <div class="choices" id="quality">
+            <button data-v="eco">省電</button><button data-v="auto">自動</button
+            ><button data-v="ultra">極致</button>
+          </div>
+          <p id="qualityInfo"></p>
+          <h3>鏡頭對焦</h3>
+          <div class="choices" id="plane">
+            <button data-v="glass">雨滴</button><button data-v="balanced">平衡</button
+            ><button data-v="world">窗外</button>
+          </div>
+          <h3>雨勢</h3>
+          <div class="choices" id="storm">
+            <button data-v="light">細雨</button><button data-v="normal">陣雨</button
+            ><button data-v="heavy">大雨</button>
+          </div>
+          <p id="readout"></p>
+        </div>
+      </section>
+      <div id="loading" role="status"><span>車窗雨滴賽跑</span><small>正在準備風景…</small></div>
+      <div id="nogl" hidden>
+        <p>無法啟動 WebGL 2，請開啟瀏覽器的圖形加速後再試一次。</p>
+        <button id="retry" class="primary">重新載入</button>
+      </div>
+    </main>
+    <div id="away" hidden>雨滴在浮動小窗裡。關掉小窗就會回到這裡。</div>
+    <script src="state.js"></script>
+    <script src="rain.js"></script>
+    <script src="cabin.js"></script>
+    <script src="sound.js"></script>
+    <script src="world.js"></script>
+    <script src="optics.js"></script>
+    <script src="compat.js"></script>
+    <script src="trip.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
