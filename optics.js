@@ -112,7 +112,8 @@ const glassPass =
   `#version 300 es
 precision highp float;
 in vec2 uv;out vec4 o;
-uniform sampler2D worldMap,beads,tracks,blurMap,airMap,streams,inside;
+uniform sampler2D worldMap,beads,tracks,blurMap,airMap,streams,inside,breathMap;
+uniform int hasBreath;
 uniform float aspect,night,steam,seconds,speed,rain,plane,travel,wetStart;
 
 uniform vec3 mine;
@@ -269,6 +270,18 @@ void main(){
   vec2 dots=fract(G/5.2)-.5;
   float frit=(1.-smoothstep(.002,.024,edge))*.54;
   bg*=1.-.72*(1.-smoothstep(frit,frit+.11,length(dots)))*step(edge,.025);
+  // An independent film of water scatters light on the inside of the pane.
+  if(hasBreath==1){
+    float film=texture(breathMap,uv).a;
+    if(film>.002){
+      float cloud=clamp(film*(1.0+.09*(haze-.85)+.08*(speck-.5)),0.,1.);
+      vec3 milk=mix(broad,vec3(.81,.87,.90),.55+.09*night);
+      milk+=(grain-.5)*.085+(speck-.5)*.049;
+      bg=mix(bg,milk,cloud*.95);
+      float lip=texture(breathMap,uv+iso*vec2(.001,.003)).a-film;
+      bg+=vec3(.135,.15,.165)*lip;
+    }
+  }
   float falloff=dot(uv-.5,uv-.5);
   bg*=1.062-.54*falloff;
   bg=(bg-.16)*1.064+.16;
@@ -300,9 +313,11 @@ function program(vs, fs) {
     const n = gl.getActiveUniform(p, i).name;
     u[n] = gl.getUniformLocation(p, n);
   }
-  ['worldMap', 'beads', 'tracks', 'blurMap', 'airMap', 'streams', 'inside'].forEach((name, i) => {
-    if (u[name]) gl.uniform1i(u[name], i);
-  });
+  ['worldMap', 'beads', 'tracks', 'blurMap', 'airMap', 'streams', 'inside', 'breathMap'].forEach(
+    (name, i) => {
+      if (u[name]) gl.uniform1i(u[name], i);
+    },
+  );
   return u;
 }
 function initGl() {
@@ -318,7 +333,7 @@ function initGl() {
     widths: [],
     heights: [],
   };
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     const tex = gl.createTexture();
     gpu.textures.push(tex);
     gl.activeTexture(gl.TEXTURE0 + i);
@@ -435,6 +450,7 @@ function upload(i, c) {
   if (i === 0 || i === 6) gl.generateMipmap(gl.TEXTURE_2D);
 }
 function render(dt) {
+  breath.update();
   if (!gl) {
     renderCompat(dt);
     return;
@@ -462,6 +478,10 @@ function render(dt) {
   upload(0, sceneC);
   upload(1, dropC);
   upload(2, fogC);
+  if (gpu.breathRevision !== breath.revision) {
+    upload(7, breath.mask);
+    gpu.breathRevision = breath.revision;
+  }
   movers();
   const u = gpu.blur;
   gl.useProgram(u.p);
@@ -490,6 +510,7 @@ function render(dt) {
     tun > 0.5 ? 0.8 : scene.place === 'street' ? 0.815 : scene.place === 'highway' ? 0.69 : 0.894,
   );
   gl.uniform1i(v.detail, detail);
+  gl.uniform1i(v.hasBreath, breath.active ? 1 : 0);
   gl.uniform1i(v.region, tun > 0.01 ? 0 : scene.place === 'sea' ? 1 : scene.place === 'harbor' ? 2 : 0);
   const m = S.mode === 'race' && !S.mine?.done ? S.mine : null;
   gl.uniform3f(v.mine, m ? m.x / S.W : 0, m ? m.y / H : 0, m ? radius(m) / H : 0);

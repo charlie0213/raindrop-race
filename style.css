@@ -733,3 +733,36 @@ h3 {
     padding: 0 9px;
   }
 }
+
+#breathe {
+  background: rgba(17, 34, 45, 0.69);
+  border-color: #c6e6f688;
+}
+#breathe:hover {
+  background: rgba(51, 81, 96, 0.86);
+}
+#breathe svg {
+  color: #cceaff;
+}
+[data-mode='drive'] #gl {
+  -webkit-touch-callout: none;
+}
+@media (max-height: 440px) and (max-width: 550px) {
+  [data-mode='drive'] #actions {
+    gap: 5px;
+  }
+  [data-mode='drive'] #go,
+  #breathe {
+    padding: 0 9px;
+    font-size: 13px;
+    min-width: 0;
+  }
+  [data-mode='drive'] #main {
+    font-size: 14px;
+  }
+}
+@media (max-width: 340px) and (max-height: 440px) {
+  #breathe svg {
+    display: none;
+  }
+}

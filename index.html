@@ -11,7 +11,7 @@
     <title>車窗雨滴賽跑 · Raindrop Race</title>
     <link rel="icon" href="drop.svg" type="image/svg+xml" />
     <link rel="preload" href="assets/street.webp" as="image" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=breath1" />
   </head>
   <body>
     <main id="stage" data-mode="home">
@@ -74,6 +74,11 @@
           <p id="sub">挑一滴雨，看誰先滑到窗底。</p>
         </div>
         <div id="actions">
+          <button id="breathe" class="glass action" title="在窗中央哈氣，也可長按玻璃指定位置" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M4 16h9a3 3 0 1 1-3 3" /></svg
+            >哈氣
+          </button>
           <button id="timer" class="glass action">
             <svg viewBox="0 0 24 24">
               <circle cx="12" cy="13" r="8.5" />
@@ -99,7 +104,7 @@
         </div>
         <div id="focusBlock">
           <h3>專注車程</h3>
-          <p>讓雨聲陪你讀書或工作。時間到了，聽見鈴聲就來挑一滴雨。</p>
+          <p>讀書時按「哈氣」或長按車窗，等玻璃起霧後就能畫畫。時間到了會響鈴。</p>
           <div class="row">
             <div id="mins"></div>
             <button id="focus" class="primary">開始專注</button>
@@ -137,9 +142,10 @@
     <script src="cabin.js"></script>
     <script src="sound.js"></script>
     <script src="world.js"></script>
-    <script src="optics.js"></script>
-    <script src="compat.js"></script>
-    <script src="trip.js"></script>
-    <script src="app.js"></script>
+    <script src="optics.js?v=breath1"></script>
+    <script src="compat.js?v=breath1"></script>
+    <script src="breath.js?v=breath1"></script>
+    <script src="trip.js?v=breath1"></script>
+    <script src="app.js?v=breath1"></script>
   </body>
 </html>

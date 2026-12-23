@@ -98,5 +98,14 @@ function renderCompat(dt) {
       g.stroke();
     }
   }
+  if (breath.active) {
+    cg.globalCompositeOperation = 'copy';
+    cg.drawImage(breath.mask, 0, 0, w, h);
+    cg.globalCompositeOperation = 'source-in';
+    cg.fillStyle = 'rgba(204,220,227,.77)';
+    cg.fillRect(0, 0, w, h);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(clearLayer, 0, 0);
+  }
   layoutTags();
 }

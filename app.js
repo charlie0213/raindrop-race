@@ -22,6 +22,8 @@ function homeMessage() {
 }
 function syncControls() {
   $('stage').dataset.mode = S.mode;
+  $('breathe').hidden = S.mode !== 'drive';
+  if (S.mode !== 'drive') breath.reset();
   $('timer').hidden = S.mode !== 'home' && S.mode !== 'end';
   $('clear').hidden = S.mode === 'race' || S.mode === 'pick';
   if (S.mode === 'pick' || S.mode === 'race') setClear(false);
@@ -37,7 +39,11 @@ $('clear').onclick = () => {
 glc.addEventListener(
   'pointerup',
   () => {
-    if ($('stage').classList.contains('clear')) setClear(false);
+    if (
+      $('stage').classList.contains('clear') &&
+      !(S.mode === 'drive' && (S.ptr?.breathed || S.ptr?.far > 5))
+    )
+      setClear(false);
   },
   true,
 );
