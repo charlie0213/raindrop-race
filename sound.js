@@ -74,7 +74,6 @@ function wake() {
     hum: noise('bandpass', 1300, 0.6, band),
     wipeAt: 0,
     pudAt: 6,
-    tick: 0,
     pat: 0,
     bar: 0,
     n: 0,
@@ -125,7 +124,11 @@ function sound() {
   au.roomIn.gain.setTargetAtTime(tun ? 1.5 : 0, t, tun ? 0.2 : 0.1);
   au.hiss.setTargetAtTime(0.04 * r, t, 0.1);
   au.drum.setTargetAtTime(0.13 * Math.min(2, r), t, 0.1);
-  au.road.setTargetAtTime(0.1 + sp * 0.26 + (tun ? 0.5 : 0), t, 0.25);
+  au.road.setTargetAtTime(
+    0.1 + sp * 0.26 + (tun ? 0.5 : 0) + (e?.type === 'train' ? 0.24 * Math.sin(Math.PI * e.k) : 0),
+    t,
+    0.25,
+  );
   au.tyre.setTargetAtTime(sp * sp * (tun ? 0.16 : 0.05), t, 0.3);
   if (r > 0.5 && S.clock > au.pat) {
     au.pat = S.clock + rnd(0.04, 0.3) / r;
@@ -145,19 +148,6 @@ function sound() {
       fillMicro(60);
     }
   } // 輾過積水
-  if (e && S.clock > au.tick) {
-    if (e.type === 'light' && e.k < 0.84) {
-      au.tick = S.clock + 0.357;
-      S.tk = !S.tk;
-      plink(S.tk ? 1900 : 1400, 0.035);
-    }
-    if (e.type === 'train') {
-      au.tick = S.clock + 0.4545;
-      S.tk = !S.tk;
-      plink(S.tk ? 740 : 620, 0.07);
-      if (e.k > 0.25 && e.k < 0.75) au.road.setTargetAtTime(0.7, t, 0.1);
-    }
-  }
   au.band.gain.setTargetAtTime(save.radio ? 0.8 : 0, t, 0.2);
   au.hum.setTargetAtTime(save.radio ? (tun ? 0.13 : 0.006) : 0, t, 0.15);
   au.radio.frequency.setTargetAtTime(tun ? 900 : 260, t, 0.2);

@@ -4,34 +4,34 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 const PLACES = {
-  street: { road: '老街', name: '放學回家的路上', events: ['light', 'light', 'truck'], km: 0, traffic: 0.6 },
+  street: { road: '老街', name: '放學回家的路上', events: ['truck'], km: 0, traffic: 0.6 },
   field: { road: '田邊小路', name: '去阿嬤家的路上', events: ['train', 'truck'], km: 0, traffic: 0.25 },
   sea: {
     road: '濱海公路',
     name: '從海邊回來的路上',
-    events: ['truck', 'tunnel', 'jam'],
+    events: ['truck', 'tunnel'],
     km: 0,
     traffic: 0.4,
   },
   viaduct: {
     road: '深夜高架橋',
     name: '看完夜景回家的路上',
-    events: ['tunnel', 'jam', 'truck'],
+    events: ['tunnel', 'truck'],
     km: 0,
     traffic: 0.7,
   },
   highway: {
     road: '高速公路',
     name: '回老家的路上',
-    events: ['tunnel', 'truck', 'jam'],
+    events: ['tunnel', 'truck'],
     km: 1.5,
     traffic: 0.6,
   },
-  hill: { road: '山路', name: '全家出去玩的路上', events: ['tunnel', 'light'], km: 4, traffic: 0.25 },
+  hill: { road: '山路', name: '全家出去玩的路上', events: ['tunnel'], km: 4, traffic: 0.25 },
   harbor: {
     road: '夜裡的港口',
     name: '去港邊吃消夜的路上',
-    events: ['light', 'truck', 'jam'],
+    events: ['truck'],
     km: 10,
     traffic: 0.5,
   },
@@ -61,7 +61,7 @@ const T = {
   wander: 1.14, // 玻璃不平整，讓雨滴彎來彎去的程度
   tap: 0.5, // 輕敲玻璃能讓雨滴鬆開多少
   slant: 0.36, // 車開快時，側風把雨往後吹多斜
-  headwind: 0.3, // 車開快時，風撐住雨滴的力道；煞車時這個力會突然消失
+  headwind: 0.3, // 車開快時，風撐住雨滴的力道
   maxTime: 32, // 超過這個秒數，雨變大，催大家到底
 };
 const NAMES = ['圓圓', '胖胖', '阿豆', '咚咚', '亮亮', '滾滾', '糖糖', '小米', '布丁', '泡泡'];

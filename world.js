@@ -437,7 +437,7 @@ function spray(g, cx, cy, r, travel, dark) {
   }
   g.restore();
 }
-function vehicle(g, x, baseline, k, kind, dark, direction, wheelTravel, braking = false) {
+function vehicle(g, x, baseline, k, kind, dark, direction, wheelTravel) {
   const [left, top, sw, sh, L, wheels] = [
     [
       36,
@@ -505,7 +505,7 @@ function vehicle(g, x, baseline, k, kind, dark, direction, wheelTravel, braking 
     g.rotate((wheelTravel * sw) / (L * r));
     g.drawImage(body, -cx, -cy);
     g.restore();
-    if (!braking && save.quality !== 'eco') spray(g, cx, cy, r, wheelTravel, dark);
+    if (save.quality !== 'eco') spray(g, cx, cy, r, wheelTravel, dark);
   }
   const hy = sh * (kind === 2 ? 0.73 : 0.52),
     ty = sh * (kind === 2 ? 0.74 : 0.4);
@@ -515,9 +515,9 @@ function vehicle(g, x, baseline, k, kind, dark, direction, wheelTravel, braking 
   gleam(g, hx, hy, 210, 100, '255,229,177', 0.86);
   gleam(g, hx, hy, 73, 22, '255,252,222', 1.6);
   gleam(g, hx + 34, sh + 25, 394, 66, '255,216,163', 0.55);
-  gleam(g, tx, ty, braking ? 225 : 142, 98, '255,33,5', 0.97);
+  gleam(g, tx, ty, 142, 98, '255,33,5', 0.97);
   gleam(g, tx, ty, 70, 23, '255,57,19', 1.45);
-  gleam(g, tx - 14, sh + 44, 133, 179, '255,40,10', braking ? 0.82 : 0.49);
+  gleam(g, tx - 14, sh + 44, 133, 179, '255,40,10', 0.49);
   g.restore();
 }
 function traffic(g, w, d, t, s, e) {
@@ -527,27 +527,24 @@ function traffic(g, w, d, t, s, e) {
     vehicle(g, w + 4.5 * k - e.k * span, 553, k, 2, s.tm.dark, -1, t * 8);
     return;
   }
-  const speed = s.velocity * 0.72 + 2.8,
-    jam = e?.type === 'jam';
+  const speed = s.velocity * 0.72 + 2.8;
   const z = s.place === 'street' ? 8.2 : 7.3;
-  const gap = jam ? 8 : 28 / PLACES[s.place].traffic;
+  const gap = 28 / PLACES[s.place].traffic;
   repeatWorld(
     w,
-    d + (jam ? 0 : t * speed),
+    d + t * speed,
     z,
     gap,
     19,
     (x, k, i) => {
       const kind = mod(i, 7) === 5 ? 2 : mod(i, 2);
-      vehicle(g, x, s.place === 'street' ? 527 : 553, k, kind, s.tm.dark, -1, jam ? 0 : t * speed, jam);
+      vehicle(g, x, s.place === 'street' ? 527 : 553, k, kind, s.tm.dark, -1, t * speed);
     },
     6,
   );
 }
-function crossing(g, w, t, e) {
-  const isTrain = e.type === 'train',
-    red = e.k < 0.83;
-  if (isTrain && images.train) {
+function passingTrain(g, w, e) {
+  if (images.train) {
     const width = 920,
       count = 6;
     const lead = w + 80 - (w + 160 + count * width) * clamp((e.k - 0.12) / 0.64, 0, 1);
@@ -557,34 +554,6 @@ function crossing(g, w, t, e) {
       g.drawImage(images.train, x, 216, width + 6, (width + 6) / 3);
     }
   }
-  const x = w * 0.76 + Math.exp(-e.k * 19) * w * 0.4 - Math.max(0, e.k - 0.84) ** 2 * w * 19;
-  const y = 153,
-    count = isTrain ? 2 : 3;
-  g.save();
-  g.translate(x, y);
-  linear(g, -7, 0, 7, 0, [
-    [0, '#171d23'],
-    [0.6, '#595d5f'],
-    [1, '#1d2226'],
-  ]);
-  g.fillRect(-7, 0, 14, 365);
-  g.fillStyle = '#12171b';
-  g.beginPath();
-  g.roundRect(-24, -20, 48, count * 38 + 6, 8);
-  g.fill();
-  for (let j = 0; j < count; j++) {
-    const active = isTrain ? Math.floor(t * 2.2) % 2 === j && red : j === (red ? 0 : 2);
-    const color = j === 2 ? '29,255,160' : '255,44,12';
-    g.fillStyle = active ? 'rgb(' + color + ')' : '#202529';
-    g.beginPath();
-    g.arc(0, j * 38 + 2, 14, 0, 7);
-    g.fill();
-    if (active) {
-      gleam(g, 0, j * 38 + 2, 94, 94, color, 1.2);
-      gleam(g, 0, 397, 65, 90, color, 0.69);
-    }
-  }
-  g.restore();
 }
 function drawWorld() {
   const g = sg,
@@ -605,7 +574,7 @@ function drawWorld() {
     nature(g, w, d, s);
     if (!['sea', 'hill'].includes(s.place)) utility(g, w, d, s);
     asphalt(g, w, d, s);
-    if (e?.type === 'train' || e?.type === 'light') crossing(g, w, t, e);
+    if (e?.type === 'train') passingTrain(g, w, e);
     traffic(g, w, d, t, s, e);
     if (!['street', 'field'].includes(s.place)) rail(g, w, d, s);
     if (e?.type === 'truck' && e.hit) {

@@ -279,13 +279,10 @@ function pick(i) {
   say(`${S.mine.pickName}加油！`, '卡住的時候，可以輕敲玻璃幫它鬆開');
 }
 const EVENTS = {
-  light: [7, '紅燈，煞車！', '風停了，雨滴一起往下衝'],
-  jam: [6, '前面塞車，煞車！', '風停了，雨滴一起往下衝'],
-  train: [8, '噹噹噹，等火車過去', '風停了，雨滴一起往下衝'],
+  train: [8, '火車從旁邊經過', '沿著田邊繼續前進'],
   truck: [4, '旁邊有大車', '水花要潑過來了'],
   tunnel: [7, '進隧道了', '雨停了，只剩牆上的燈'],
 };
-const STOPS = ['light', 'jam', 'train'];
 function setEvent(type) {
   S.ev = {
     type,
@@ -620,23 +617,14 @@ function step(dt) {
   const riding = racing || S.mode === 'drive'; // 路況有快有慢
   if (S.mode === 'drive') sp *= 0.8;
   if (riding && !S.ev && S.t > S.evAt) {
-    const e = PLACES[scene.place].events.filter((x) => x !== S.lastEv);
+    const options = PLACES[scene.place].events;
+    const e = options.length === 1 ? options : options.filter((x) => x !== S.lastEv);
     setEvent((S.lastEv = e[Math.floor(Math.random() * e.length)]));
   }
   if (S.ev) {
-    const e = S.ev,
-      stop = STOPS.includes(e.type);
+    const e = S.ev;
     e.t += dt;
     e.k = e.t / EVENTS[e.type][0];
-    if (stop && e.k < 0.84) sp = 0;
-    if (stop && !e.hit && S.speed < 0.45) {
-      e.hit = true;
-      for (const d of [...S.racers, ...S.runs]) {
-        d.shake = 0.55;
-        d.moving = true;
-        d.ov += 5;
-      }
-    } // 煞停那一下，卡住的雨滴一起往下衝
     if (e.type === 'tunnel') {
       if (e.k > 0.06 && e.k < 0.92) rain = 0;
       if (!e.hit && e.k > 0.92) {
@@ -676,7 +664,7 @@ function step(dt) {
   if (racing) S.raceKm += S.speed * KM_PER_SEC * dt;
 
   S.brake = clamp((S.speed - sp) * 2, -1, 1);
-  S.speed += (sp - S.speed) * Math.min(1, dt * (sp ? 1.2 : 2.6));
+  S.speed += (sp - S.speed) * Math.min(1, dt * 1.2);
   S.rain += (rain - S.rain) * Math.min(1, dt * (S.burst > 0 ? 12 : 4));
   S.dist += S.speed * scene.velocity * dt;
   S.lean = -T.slant * S.speed * Math.min(1, S.W / 800);
